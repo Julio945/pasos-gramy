@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pasos Gramy | Calzado para toda la familia</title>
+  <meta name="description" content="Pasos Gramy: zapatería en Bogotá con catálogo, tallas, envíos y asistente virtual.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="#inicio" class="brand">Pasos Gramy</a>
+    <button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">&#9776;</button>
+    <nav id="menu" class="main-nav">
+      <a href="#inicio">Inicio</a>
+      <a href="#productos">Productos</a>
+      <a href="#faq">Preguntas frecuentes</a>
+      <a href="#contacto">Contacto</a>
+      <a href="#chat" class="nav-cta">Asistente virtual</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="inicio" class="hero">
+      <div class="hero-text">
+        <h1>Calzado para tu paso de cada día</h1>
+        <p>Zapatos de vestir, mocasines, tenis para correr, botas de montaña y calzado escolar. Precios claros, tallas disponibles y cambios dentro de 30 días.</p>
+        <div class="hero-actions">
+          <a href="#productos" class="btn primary">Ver productos</a>
+          <a href="#chat" class="btn secondary">Hablar con el asistente</a>
+        </div>
+      </div>
+      <ul class="hero-badges">
+        <li><strong>30 días</strong> para cambios</li>
+        <li><strong>3 meses</strong> de garantía</li>
+        <li><strong>Envío gratis</strong> desde $300.000</li>
+      </ul>
+    </section>
+
+    <section id="productos" class="section">
+      <h2>Productos</h2>
+      <div class="filters" role="group" aria-label="Filtrar por categoría">
+        <button class="filter active" data-cat="Todos">Todos</button>
+        <button class="filter" data-cat="Hombre">Hombre</button>
+        <button class="filter" data-cat="Mujer">Mujer</button>
+        <button class="filter" data-cat="Deportivo">Deportivo</button>
+        <button class="filter" data-cat="Niños">Niños</button>
+        <button class="filter" data-cat="Unisex">Unisex</button>
+      </div>
+      <div id="lista-productos" class="product-grid" aria-live="polite">
+        <p class="muted">Cargando catálogo...</p>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <h2>Preguntas frecuentes</h2>
+      <details><summary>¿Puedo cambiar un producto comprado en línea en tienda física?</summary>
+        <p>Sí. Los cambios de talla o modelo se pueden hacer en cualquiera de nuestras sedes con la factura o el número de pedido, dentro de los 30 días siguientes a la compra.</p></details>
+      <details><summary>¿Cuánto cuesta el envío?</summary>
+        <p>En Bogotá cuesta $8.000 COP, en ciudades principales $15.000 COP y en el resto del país $18.000 COP. Las compras superiores a $300.000 COP tienen envío gratis.</p></details>
+      <details><summary>¿Qué medios de pago aceptan?</summary>
+        <p>Efectivo, tarjetas débito y crédito, PSE, Nequi, Daviplata y pago contra entrega solo para Bogotá, con un recargo de $5.000 COP.</p></details>
+      <details><summary>¿Cómo sé qué talla me queda?</summary>
+        <p>Usa la guía de tallas en el catálogo de la tienda o pídele al asistente virtual que te ayude a elegir según la longitud de tu pie en centímetros.</p></details>
+      <details><summary>¿Cubre la garantía los defectos de fabricación?</summary>
+        <p>Sí. Todo el calzado nuevo tiene tres meses de garantía frente a defectos de fabricación. No cubre el desgaste normal ni daños por humedad excesiva.</p></details>
+    </section>
+
+    <section id="chat" class="section chat-section">
+      <h2>Asistente virtual</h2>
+      <p class="muted">Pregúntale por stock, precios, envíos, cambios o cualquier política de la tienda.</p>
+      <div class="chat-box">
+        <div id="chat-mensajes" class="chat-messages" aria-live="polite">
+          <div class="msg bot">¡Hola! Soy el asistente de Pasos Gramy. ¿En qué puedo ayudarte?</div>
+        </div>
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" type="text" placeholder="Escribe tu consulta..." maxlength="500" required autocomplete="off">
+          <button type="submit" class="btn primary">Enviar</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="contacto" class="section">
+      <h2>Contacto</h2>
+      <ul class="contact-list">
+        <li><strong>Teléfono:</strong> (601) 555 0123</li>
+        <li><strong>WhatsApp:</strong> 300 555 0199</li>
+        <li><strong>Correo:</strong> hola@pasosgramy.co</li>
+        <li><strong>Tienda:</strong> Centro comercial del norte de Bogotá, segundo piso</li>
+        <li><strong>Horario de tienda:</strong> lunes a viernes 10:00 a. m. a 8:00 p. m.; sábados 9:00 a. m. a 9:00 p. m.; domingos 11:00 a. m. a 5:00 p. m.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Pasos Gramy. Proyecto académico con datos de ejemplo.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
