@@ -1,155 +1,344 @@
 {
-  "name": "Pasos Gramy - Ingesta del PDF a Pinecone (RAG)",
+  "name": "Pasos Gramy - PDF y consultas Gemini",
   "nodes": [
     {
       "parameters": {
-        "formTitle": "Cargar políticas de Pasos Gramy",
+        "authentication": "basicAuth",
+        "formTitle": "Cargar políticas",
         "formFields": {
           "values": [
             {
-              "fieldLabel": "PDF",
+              "fieldLabel": "data",
               "fieldType": "file",
+              "multipleFiles": false,
               "acceptFileTypes": ".pdf",
               "requiredField": true
             }
           ]
         },
+        "responseMode": "lastNode",
         "options": {}
       },
-      "id": "b1b2c3d4-0001-4000-8000-000000000001",
-      "name": "Formulario de carga",
+      "name": "Cargar políticas",
+      "id": "53954dba-d925-4e6e-badd-a6bd87244c03",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
-      "position": [-800, 300],
-      "webhookId": "pasos-gramy-ingesta-0001"
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "11e856ef-7fd8-4b0a-967a-2a4653033ba4"
     },
     {
       "parameters": {
         "operation": "pdf",
-        "binaryPropertyName": "PDF",
         "options": {}
       },
-      "id": "b1b2c3d4-0002-4000-8000-000000000002",
-      "name": "Extraer texto del PDF",
+      "name": "Extraer PDF",
+      "id": "7a39b040-9951-4d4f-8233-8ca68972091f",
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
-      "position": [-580, 300]
+      "position": [
+        272,
+        0
+      ]
     },
     {
       "parameters": {
-        "mode": "insert",
-        "pineconeIndex": {
-          "__rl": true,
-          "mode": "list",
-          "value": "pasos-gramy"
-        },
-        "options": {
-          "pineconeNamespace": "politicas"
-        }
+        "jsCode": "const t=String($input.first().json.text||'').trim();\nif(!t)throw Error('PDF sin texto');\nlet chunks=[];\nfor(let i=0;i<t.length;){\n let end=Math.min(i+1000,t.length);\n if(end<t.length)for(const sep of ['\\n\\n','\\n','. ',' ']){\n const k=t.lastIndexOf(sep,end-sep.length);\n if(k>i+650){end=k+sep.length;break}}\n chunks.push(t.slice(i,end));\n if(end===t.length)break;\n i=end-150;\n}\nif(chunks.length>100)throw Error('El PDF supera los 100 fragmentos de este flujo');\nreturn [{json:{chunks, requests:chunks.map(text=>({model:'models/gemini-embedding-001',content:{parts:[{text}]},outputDimensionality:1536}))}}];"
       },
-      "id": "b1b2c3d4-0003-4000-8000-000000000003",
-      "name": "Pinecone (insertar)",
-      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
-      "typeVersion": 1,
-      "position": [-360, 300],
-      "credentials": {
-        "pineconeApi": {
-          "id": "REEMPLAZAR-CREDENCIAL-PINECONE",
-          "name": "Pinecone account"
-        }
-      }
+      "name": "Fragmentar PDF",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "5c7074e6-1be2-4e18-83ec-a6ec60afd67a",
+      "position": [
+        528,
+        0
+      ]
     },
     {
       "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { requests: $json.requests } }}",
         "options": {}
       },
-      "id": "b1b2c3d4-0004-4000-8000-000000000004",
-      "name": "Embeddings",
-      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
-      "typeVersion": 1.2,
-      "position": [-380, 500],
-      "credentials": {
-        "openAiApi": {
-          "id": "REEMPLAZAR-CREDENCIAL-OPENAI",
-          "name": "OpenAI account"
-        }
-      }
+      "name": "Gemini PDF 1536",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "ba094466-1a63-4d84-8727-c7bb5d5b01ce",
+      "position": [
+        784,
+        0
+      ]
     },
     {
       "parameters": {
-        "dataType": "json",
-        "jsonData": "={{ $json.text }}",
+        "jsCode": "function vector(v){if(!Array.isArray(v)||v.length!==1536||!v.every(Number.isFinite)||!v.some(x=>x!==0))throw Error('Vector inválido, se requieren 1536 dimensiones');return v;}\nconst chunks=$('Fragmentar PDF').first().json.chunks;\nconst e=$input.first().json.embeddings;\nif(e?.length!==chunks.length)throw Error('Cantidad de vectores incorrecta');\nreturn [{json:{namespace:'politicas',vectors:e.map((r,i)=>({id:'politicas-pg-'+i,values:vector(r.values),metadata:{text:chunks[i],source:'politicas_y_catalogo_pasos_gramy.pdf',fragmento:i+1}}))}}];"
+      },
+      "name": "Validar vectores",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "11cebe15-d56a-4a5e-a537-411b615dc611",
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gramy-n8n-6933wev.svc.aped-4627-b74a.pinecone.io/vectors/upsert",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
         "options": {
-          "metadata": {
-            "metadataValues": [
-              { "name": "fuente", "value": "politicas_y_catalogo_pasos_gramy.pdf" }
-            ]
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
           }
         }
       },
-      "id": "b1b2c3d4-0005-4000-8000-000000000005",
-      "name": "Cargador de documentos",
-      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
-      "typeVersion": 1,
-      "position": [-240, 500]
+      "name": "Pinecone guardar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "67c1d051-cac9-41bc-a983-a2d606c28001",
+      "position": [
+        1296,
+        0
+      ]
     },
     {
       "parameters": {
-        "chunkSize": 1000,
-        "chunkOverlap": 150
+        "jsCode": "const n=$input.first().json.upsertedCount;\nif(n!==$('Fragmentar PDF').first().json.chunks.length)throw Error('Revisar cantidad insertada en Pinecone');\nreturn [{json:{insertados:n,namespace:'politicas',indice:'gramy-n8n'}}];"
       },
-      "id": "b1b2c3d4-0006-4000-8000-000000000006",
-      "name": "Divisor de texto",
-      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
-      "typeVersion": 1,
-      "position": [-120, 680]
+      "name": "Confirmar carga",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "9f19f362-4f1f-4576-9c39-8505ca0d1900",
+      "position": [
+        1568,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "pregunta"
+            }
+          ]
+        }
+      },
+      "name": "Consultar políticas",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "id": "a0a83224-bceb-4563-b806-bb3017c4e438",
+      "position": [
+        0,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { model:'models/gemini-embedding-001', content:{parts:[{text:$json.pregunta}]}, outputDimensionality:1536 } }}",
+        "options": {}
+      },
+      "name": "Gemini consulta 1536",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "803d876c-2db9-4ea5-8dda-08ef3f04f213",
+      "position": [
+        272,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function vector(v){if(!Array.isArray(v)||v.length!==1536||!v.every(Number.isFinite)||!v.some(x=>x!==0))throw Error('Vector inválido, se requieren 1536 dimensiones');return v;}return [{json:{namespace:'politicas',vector:vector($input.first().json.embedding?.values),topK:5,includeMetadata:true,includeValues:false}}];"
+      },
+      "name": "Preparar búsqueda",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "838007af-d02f-4542-bafd-71b0f16b26c0",
+      "position": [
+        528,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gramy-n8n-6933wev.svc.aped-4627-b74a.pinecone.io/query",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "name": "Pinecone consultar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "2f463241-40ba-45e4-be95-4d07e30f596d",
+      "position": [
+        784,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{fuentes:($input.first().json.matches||[]).map(m=>m.metadata).filter(m=>m?.text)}}];"
+      },
+      "name": "Devolver fuentes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "7af6efb8-e215-45ce-822f-1e73801d5228",
+      "position": [
+        1040,
+        352
+      ]
     }
   ],
   "pinData": {},
   "connections": {
-    "Formulario de carga": {
+    "Cargar políticas": {
       "main": [
         [
-          { "node": "Extraer texto del PDF", "type": "main", "index": 0 }
+          {
+            "node": "Extraer PDF",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
-    "Extraer texto del PDF": {
+    "Extraer PDF": {
       "main": [
         [
-          { "node": "Pinecone (insertar)", "type": "main", "index": 0 }
+          {
+            "node": "Fragmentar PDF",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
-    "Embeddings": {
-      "ai_embedding": [
+    "Fragmentar PDF": {
+      "main": [
         [
-          { "node": "Pinecone (insertar)", "type": "ai_embedding", "index": 0 }
+          {
+            "node": "Gemini PDF 1536",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
-    "Cargador de documentos": {
-      "ai_document": [
+    "Gemini PDF 1536": {
+      "main": [
         [
-          { "node": "Pinecone (insertar)", "type": "ai_document", "index": 0 }
+          {
+            "node": "Validar vectores",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
-    "Divisor de texto": {
-      "ai_textSplitter": [
+    "Validar vectores": {
+      "main": [
         [
-          { "node": "Cargador de documentos", "type": "ai_textSplitter", "index": 0 }
+          {
+            "node": "Pinecone guardar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone guardar": {
+      "main": [
+        [
+          {
+            "node": "Confirmar carga",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar políticas": {
+      "main": [
+        [
+          {
+            "node": "Gemini consulta 1536",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini consulta 1536": {
+      "main": [
+        [
+          {
+            "node": "Preparar búsqueda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar búsqueda": {
+      "main": [
+        [
+          {
+            "node": "Pinecone consultar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone consultar": {
+      "main": [
+        [
+          {
+            "node": "Devolver fuentes",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "binaryMode": "separate"
   },
-  "versionId": "",
-  "meta": {
-    "templateCredsSetupCompleted": false
-  },
+  "nodeGroups": [],
+  "id": "CHto0PauuCqQJcCV",
   "tags": []
 }

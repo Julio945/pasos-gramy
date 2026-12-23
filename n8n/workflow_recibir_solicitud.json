@@ -1,0 +1,59 @@
+{
+  "name": "Pasos Gramy - Recibir solicitud",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pasos-gramy-solicitudes",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "id": "eb029dff-f680-4a42-9492-255f0c764241",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "f6e3dd6f-a6e2-483b-907c-f4163df7ba0e"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":true,\"mensaje\":\"Solicitud registrada\"}",
+        "options": {}
+      },
+      "name": "Respond to Webhook",
+      "id": "3bfdc98d-49cd-4c45-bfe4-48e37f29238f",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        320,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "id": "iAQSlXECmUZjWyEn",
+  "tags": []
+}

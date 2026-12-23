@@ -1,0 +1,79 @@
+{
+  "name": "Pasos Gramy - Solicitudes",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "tipo"
+            },
+            {
+              "name": "nombre"
+            },
+            {
+              "name": "contacto"
+            },
+            {
+              "name": "codigo_producto"
+            },
+            {
+              "name": "talla"
+            },
+            {
+              "name": "comentario"
+            }
+          ]
+        }
+      },
+      "name": "When Executed by Another Workflow",
+      "id": "0baf0ebc-2cf2-4c6f-a691-50cc349bc324",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://julioct04.app.n8n.cloud/webhook/pasos-gramy-solicitudes",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "name": "Enviar solicitud",
+      "id": "f29bfdeb-e94f-459d-a535-96bad178ad59",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Enviar solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "id": "Bx3R0sGLDLA9BrBy",
+  "tags": []
+}

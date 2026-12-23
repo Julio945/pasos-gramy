@@ -1,0 +1,54 @@
+{
+  "name": "Pasos Gramy - Catálogo",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "name": "When Executed by Another Workflow",
+      "id": "890ff033-98e3-4c0e-b010-93913e929039",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://pasos-gramy.vercel.app/data/catalogo.json",
+        "options": {}
+      },
+      "name": "Obtener catálogo",
+      "id": "7c00e524-eb65-4a82-839d-a48ef4b1b5f8",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        80,
+        -144
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Obtener catálogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "id": "VeDuHEiGZhxfXXUo",
+  "tags": []
+}
